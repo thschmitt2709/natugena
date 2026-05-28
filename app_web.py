@@ -55,8 +55,10 @@ def generate_report(uploaded_file) -> tuple[str, str]:
         supps = len(recs.get("supplements", []))
         labs  = len(recs.get("lab_tests", {}))
 
-        # Ausgabe-PDF in temporäres Verzeichnis
-        out_name = f"{client.replace(' ', '_')}_Empfehlung.pdf"
+        # Ausgabe-PDF in temporäres Verzeichnis (Sonderzeichen aus Dateinamen entfernen)
+        import re
+        safe_name = re.sub(r'[^\w\-]', '_', client)
+        out_name = f"{safe_name}_Empfehlung.pdf"
         out_path = str(Path(tempfile.gettempdir()) / out_name)
 
         # PDF rendern
