@@ -30,14 +30,19 @@ LOGO_PATH = str(BASE_DIR / "natugena_logo.png") if (BASE_DIR / "natugena_logo.pn
 
 def generate_report(uploaded_file) -> tuple[str, str]:
     """
-    Nimmt das hochgeladene YourEPI-PDF entgegen (Gradio 3.x: file-Objekt mit .name),
+    Nimmt das hochgeladene YourEPI-PDF entgegen,
     parst es, generiert den Bericht und gibt (Status-Text, PDF-Pfad) zurück.
+    Gradio 4.x: uploaded_file ist ein str (filepath).
+    Gradio 3.x: uploaded_file ist ein File-Objekt mit .name.
     """
     if uploaded_file is None:
         return "Bitte zuerst eine PDF-Datei hochladen.", None
 
-    # Gradio 3.x liefert ein File-Objekt; .name enthält den temporären Pfad
-    gentest_pdf_path = uploaded_file.name if hasattr(uploaded_file, "name") else str(uploaded_file)
+    # Kompatibel mit Gradio 3.x und 4.x
+    if isinstance(uploaded_file, str):
+        gentest_pdf_path = uploaded_file
+    else:
+        gentest_pdf_path = uploaded_file.name if hasattr(uploaded_file, "name") else str(uploaded_file)
 
     try:
         from pdf_parser import parse_genetic_test, build_recommendations
@@ -145,7 +150,7 @@ with gr.Blocks(css=CSS, title="Natugena Berichts-Generator") as demo:
 
 if __name__ == "__main__":
     demo.launch(
-        server_name="127.0.0.1",   # nur lokal erreichbar
+        server_name="0.0.0.0",     # 0.0.0.0 für HF Spaces; 127.0.0.1 für lokal
         server_port=7860,
         share=False,               # True = temporäre öffentliche URL via gradio.live
         show_error=True,
